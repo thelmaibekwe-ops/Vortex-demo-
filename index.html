@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipment Updates Demo</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f4f6f9;color:#0c2340;font:15px/1.4 -apple-system,system-ui,sans-serif}
+header{background:#0c2340;color:#fff;padding:14px 16px}header b{font-size:18px}header div{font-size:13px;opacity:.8}
+main{max-width:1000px;margin:0 auto;padding:14px 12px 40px}
+h2{font-size:17px;margin:0 0 10px}
+.box{background:#fff;border:1px solid #d3dce8;border-radius:8px;padding:12px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stats div{background:#fff;border:1px solid #d3dce8;border-radius:8px;padding:8px 10px;font-size:12px}.stats b{display:block;font-size:22px}
+input,select,button{font:inherit;font-size:16px;color:#0c2340;background:#fff;border:1px solid #b9c7da;border-radius:6px;padding:9px 12px}
+button{cursor:pointer}.pri{background:#0b5ed7;border-color:#0b5ed7;color:#fff;font-weight:600}
+.tools{display:flex;gap:8px;margin-bottom:10px}.tools input{flex:1;min-width:0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e3e9f1;vertical-align:top}th{font-size:12px;color:#526680}
+td button{border:0;padding:0;background:none;color:#0b5ed7;font-weight:700;text-decoration:underline}
+tbody tr{cursor:pointer}
+.pill{display:inline-block;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600;background:#e8f1fd;color:#0a4ca8}.ok{background:#e1f4e8;color:#146338}.wait{background:#fff1d1;color:#7a5200}
+small{color:#526680}
+@media(max-width:640px){thead{display:none}tbody tr{display:grid;grid-template-columns:1fr auto;gap:4px;padding:10px 0;border-bottom:1px solid #d3dce8}td{border:0;padding:0}td:nth-child(n+4){grid-column:1/-1}}
+form{display:grid;gap:8px}@media(min-width:640px){form{grid-template-columns:1fr 1fr}}
+.err{color:#b42318;grid-column:1/-1}
+.cols{display:grid;gap:12px;align-items:start}@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
+.stage{display:block;width:100%;text-align:left;margin-top:8px;min-height:46px}.stage.on{border:2px solid #0b5ed7;background:#e8f1fd;font-weight:700}
+.msg{background:#e3f7dc;border-radius:12px 12px 12px 3px;padding:12px;margin:10px 0;white-space:pre-line;overflow-wrap:anywhere}.msg.email{background:#f4f7fb;border:1px solid #d3dce8}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid #e3e9f1;padding:8px 0}li small{display:block}
+
+:root{color-scheme:dark}
+body{background:#000000;color:#f4f2ec}
+header{background:#000000;border-bottom:1px solid #2c2a27;padding:18px 16px}header b{font-size:13px;color:#ffffff}header h1{font-size:26px;margin:6px 0 2px}header div{color:#a5a199;opacity:1}
+.box,.stats button{background:#1c1b19;border:1px solid #2f2d2a;border-radius:14px}
+small,th{color:#a5a199}th,td,li,tbody tr{border-color:#302e2b!important}
+input,select,button{background:#262522;color:#f4f2ec;border:1px solid #3a3834;border-radius:22px}
+.pri,.stats button[aria-pressed=true],.stage.on{background:#ffffff;border-color:#ffffff;color:#141311}
+td button{background:none;color:#ffffff}
+.stats{grid-template-columns:repeat(6,1fr)}.stats button{grid-column:span 2;padding:10px 12px;text-align:left;font-size:12px;line-height:1.25}.stats button:nth-child(-n+2){grid-column:span 3}.stats b{display:block;font-size:26px}
+.pill,.pill.wait,.pill.ok{background:#2b2a27;color:#f4f2ec;border-radius:20px;padding:3px 10px}
+.pill::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#8d8981}
+.pill.c0::before,.pill.wait::before{background:#e8a17c}.pill.c1::before,.pill.c2::before{background:#ffffff}.pill.c3::before,.pill.ok::before{background:#8fe08a}
+.msg,.msg.email{background:#262522;border:1px solid #3a3834}.err{color:#ff9d8f}
+.note{background:#2b2a27;border:1px solid #45423d;border-radius:18px;padding:12px 14px;margin:10px 0;overflow-wrap:anywhere;box-shadow:0 8px 20px #0008}
+.app{display:flex;align-items:center;gap:8px;font-size:12px;color:#a5a199;margin-bottom:8px}.app i{width:24px;height:24px;border-radius:7px;background:#25a957;color:#fff;display:grid;place-items:center;font-style:normal}.app.mail i{background:#3b7de0}.app span{margin-left:auto}
+.note p{margin:4px 0 0}
+.pill.c0::before{background:#ff7a00}.pill.c1::before{background:#ffd400}.pill.c2::before{background:#a855f7}.pill.c3::before{background:#00d053}
+.pill::before{width:9px;height:9px}
+.app i{position:relative;overflow:hidden}.app i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#262522}
+</style></head><body>
+<header><b>Shipment Updates Demo</b><h1 id="hi"></h1><div>Miami to Dominican Republic and Haiti · Sample data · Nothing is sent</div></header>
+<main>
+<section id="list">
+<div class="stats" id="stats"></div>
+<p><b id="due"></b></p>
+<div class="box">
+<div class="tools"><input id="q" type="search" placeholder="Search name or reference" aria-label="Search"><button class="pri" id="add">+ Add</button></div>
+<form id="form" hidden>
+<input name="ref" placeholder="Shipment reference" aria-label="Shipment reference" required>
+<input name="name" placeholder="Customer name" aria-label="Customer name" required>
+<input name="phone" type="tel" placeholder="WhatsApp number" aria-label="WhatsApp number">
+<input name="email" type="email" placeholder="Email" aria-label="Email">
+<select name="mode" aria-label="Air or Ocean"><option>Air</option><option>Ocean</option></select>
+<select name="dest" aria-label="Destination"><option>Dominican Republic</option><option>Haiti</option></select>
+<button class="pri">Save shipment</button><div class="err" id="err" role="alert"></div>
+</form>
+<table><thead><tr><th>Reference</th><th>Destination</th><th>Customer</th><th>Status</th><th>Latest update</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<button id="reset">Reset sample data</button>
+</section>
+<section id="detail" hidden>
+<p><button id="back">← All shipments</button></p>
+<div class="box" id="info"></div>
+<div class="cols">
+<div class="box"><h2>Update status</h2><div id="stages"></div></div>
+<div class="box"><h2>Customer message preview</h2><button id="wa">WhatsApp</button> <button id="em">Email</button><div id="preview" aria-live="polite"></div></div>
+</div>
+<div class="box"><h2>Activity history</h2><ul id="log"></ul></div>
+</section>
+</main>
+<script>
+var M=["Received in Miami","Departed","Cleared / Arrived","Delivered"],KEY="shipdemo-v3",filter=-1,data,open=null,ch="wa",armed=false;
+var back=false;try{back=!!localStorage.getItem("shipdemo-seen");localStorage.setItem("shipdemo-seen","1")}catch(e){}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function now(){return new Date().toLocaleString("en-US",{timeZone:"America/New_York",dateStyle:"medium",timeStyle:"short"})}
+function make(ref,name,phone,email,dest){return{ref:ref,name:name,phone:phone,email:email,dest:dest,status:-1,msgs:{},log:[],mode:"Air",at:0}}
+function update(s,i){
+ if(s.status===i)return;
+ s.status=i;s.at=Date.now();var fresh=!s.msgs[i];
+ if(fresh)s.msgs[i]={sent:false};
+ s.log.unshift({t:now(),x:M[i]+(fresh?": message preview created":": status changed back, no duplicate message")});
+}
+function seed(){
+ var a=[["VCT-2048","Maria Rodriguez","+1 809 555 0142","maria@example.com","Dominican Republic",1],
+ ["VCT-2049","Jean-Pierre Louis","+509 5550 0178","jp.louis@example.com","Haiti",0],
+ ["VCT-2050","Carlos Gómez","+1 829 555 0113","carlos@example.com","Dominican Republic",2],
+ ["VCT-2051","Nadège Pierre","+509 5550 0191","nadege@example.com","Haiti",0],
+ ["VCT-2052","Ana Martínez","+1 849 555 0165","ana@example.com","Dominican Republic",3]];
+ return a.map(function(r,n){var s=make(r[0],r[1],r[2],r[3],r[4]);for(var i=0;i<=r[5];i++){update(s,i);s.msgs[i].sent=!(i===r[5]&&n%2)}s.mode=n%3===2?"Ocean":"Air";if(s.at)s.at=Date.now()-[2,4,30,6,20][n]*36e5;return s})
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function load(){try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!Array.isArray(data)){data=seed();save()}}
+function text(s){var i=s.status,first=s.name.split(" ")[0],a="Hi "+first+", your shipment "+s.ref;
+ return a+[" has been received at our Miami facility."," has departed Miami."," has cleared and arrived at its destination in "+(s.dest==="Haiti"?"Haiti":"the Dominican Republic")+"."," has been successfully delivered."][i]}
+function badge(s){return"<small>"+(s.status<0?"No message yet":s.msgs[s.status].sent?"✓ You told the customer":"Customer not told yet")+"</small>"}
+function label(s){return s.status<0?"Awaiting receipt":M[s.status]}
+function ago(t){if(!t)return"Not updated yet";var m=Math.floor((Date.now()-t)/6e4);return"Updated "+(m<1?"just now":m<60?m+"m ago":m<1440?Math.floor(m/60)+"h ago":Math.floor(m/1440)+"d ago")}
+function draw(){
+ var hr=+new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",hourCycle:"h23"}).format(new Date());
+ $("hi").textContent=back?"Welcome, Josué":"Good "+(hr>=5&&hr<12?"morning":hr>=12&&hr<17?"afternoon":"evening")+", Josué";
+ $("list").hidden=!!open;$("detail").hidden=!open;
+ if(!open){
+  var q=$("q").value.trim().toLowerCase();
+  var act=data.filter(function(s){return s.status<3}),due=data.filter(function(s){return s.status>=0&&!s.msgs[s.status].sent});
+  var due=data.filter(function(s){return s.status>=0&&!s.msgs[s.status].sent}).length;
+  $("stats").innerHTML=[-1,0,1,2,3].map(function(i){var n=data.filter(function(s){return i<0?s.status<3:s.status===i}).length;return'<button class="s'+i+'" data-f="'+i+'" aria-pressed="'+(filter===i)+'"><b>'+n+"</b>"+(i<0?"Not delivered yet":M[i])+"</button>"}).join("");
+  $("due").textContent=due+" customer update"+(due===1?"":"s")+" to send";
+  var f=data.filter(function(s){return(s.ref+" "+s.name).toLowerCase().indexOf(q)>-1&&(filter<0||s.status===filter)}).sort(function(x,y){return(x.status===3)-(y.status===3)});
+  $("rows").innerHTML=f.map(function(s){return'<tr data-ref="'+esc(s.ref)+'"><td><button>'+esc(s.ref)+"</button></td><td>"+esc(s.dest)+" · "+s.mode+"</td><td>"+esc(s.name)+'</td><td><span class="pill c'+s.status+'">'+label(s)+"</span><br><small>"+ago(s.at)+"</small></td><td>"+badge(s)+"</td></tr>"}).join("")||"<tr><td>No shipment matches that search.</td></tr>";
+  return}
+ var s=data.filter(function(x){return x.ref===open})[0];
+ $("info").innerHTML="<h2>"+esc(s.ref)+" · "+esc(s.name)+"</h2>Miami → "+esc(s.dest)+" · "+s.mode+"<br><small>"+ago(s.at)+" · "+esc([s.phone,s.email].filter(Boolean).join(" · "))+"</small><p><span class='pill c"+s.status+"'>"+label(s)+"</span> "+badge(s)+"</p>";
+ $("stages").innerHTML=M.map(function(m,i){return'<button class="stage'+(s.status===i?" on":"")+'" data-i="'+i+'">'+(i+1)+". "+m+(i===2?" in "+esc(s.dest):"")+"</button>"}).join("");
+ $("wa").className=ch==="wa"?"pri":"";$("em").className=ch==="em"?"pri":"";
+ var p=$("preview");
+ if(s.status<0)p.innerHTML="<p>Choose a status to create the first message.</p>";
+ else{var to=ch==="wa"?s.phone:s.email,sent=s.msgs[s.status].sent;
+  p.innerHTML="<p><small>Preview, not sent · To: "+esc(to||"no contact saved for this channel")+'</small></p><div class="note"><div class="app'+(ch==="em"?" mail":"")+'"><i>'+(ch==="em"?"✉":'✆<img src="data:image/png;base64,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" alt="">')+"</i>"+(ch==="em"?"Email":"WhatsApp")+"<span>"+ago(s.at).replace("Updated ","")+'</span></div><b>Vortex Cargo</b>'+(ch==="em"?"<p><b>Shipment "+esc(s.ref)+" update</b></p><small>To: "+esc(s.email||"no email saved")+"</small>":"")+'<p class="text">'+esc(text(s))+"</p>"+'</div><button id="sent">'+(sent?"✓ Marked sent (undo)":"Mark as sent by me")+"</button><p><small>This only records that you sent it yourself.</small></p>"}
+ $("log").innerHTML=s.log.map(function(e){return"<li>"+esc(e.x)+"<small>"+e.t+"</small></li>"}).join("")||"<li>No activity yet.</li>";
+}
+function cur(){return data.filter(function(x){return x.ref===open})[0]}
+$("stats").onclick=function(e){var b=e.target.closest("[data-f]");if(b){filter=+b.dataset.f;draw()}};
+$("rows").onclick=function(e){var r=e.target.closest("tr[data-ref]");if(r){open=r.dataset.ref;draw();scrollTo(0,0)}};
+$("stages").onclick=function(e){var b=e.target.closest("[data-i]");if(b){update(cur(),+b.dataset.i);save();draw()}};
+$("preview").onclick=function(e){if(e.target.id!=="sent")return;var s=cur(),m=s.msgs[s.status];m.sent=!m.sent;s.log.unshift({t:now(),x:M[s.status]+(m.sent?": marked sent by operator":": sent mark removed")});save();draw()};
+$("back").onclick=function(){open=null;back=true;draw()};
+$("wa").onclick=function(){ch="wa";draw()};$("em").onclick=function(){ch="em";draw()};
+$("q").oninput=draw;
+$("add").onclick=function(){$("form").hidden=!$("form").hidden};
+$("form").onsubmit=function(e){e.preventDefault();var f=e.target,v=function(n){return f.elements[n].value.trim()},ref=v("ref").toUpperCase(),err="";
+ if(!ref||!v("name"))err="Enter a reference and a customer name.";
+ else if(data.some(function(s){return s.ref.toUpperCase()===ref}))err="That reference already exists.";
+ else if(!v("phone")&&!v("email"))err="Add a WhatsApp number or an email.";
+ $("err").textContent=err;if(err)return;
+ var s=make(ref,v("name"),v("phone"),v("email"),v("dest"));s.mode=v("mode");data.unshift(s);filter=-1;save();f.reset();f.hidden=true;open=ref;draw()};
+$("reset").onclick=function(){var b=this;if(!armed){armed=true;b.textContent="Tap again to erase changes";return}armed=false;b.textContent="Reset sample data";data=seed();back=false;try{localStorage.removeItem("shipdemo-seen")}catch(e){}save();draw()};
+load();draw();
+</script></body></html>
